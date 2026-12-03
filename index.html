@@ -2335,7 +2335,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           const outcome = isKnockout ? tieOutcome(competition, fixture) : null;
           const winnerControl = isKnockout ? `${legCount === 2 && outcome.complete ? `<span class="muted">合計 ${escapeHtml(outcome.homeName)} ${outcome.homeTotal} – ${outcome.awayTotal} ${escapeHtml(outcome.awayName)}</span>` : ""}${renderTieDecision(competition, fixture, outcome)}` : "";
           const unassigned = !fixture.home || !fixture.away;
-          return `<article class="fixture-card ${own ? "own-fixture" : ""}"><div><div class="fixture-info"><strong class="home">${escapeHtml(fixture.home || "未定")}</strong><span class="fixture-score"><input class="fixture-score-input" type="number" min="0" step="1" value="${fixture.homeScore ?? ""}" data-inline-score="${escapeHtml(fixture.id)}" data-score-side="home" aria-label="${escapeHtml(fixture.home || "未定")}の得点" ${unassigned ? "disabled" : ""}><span class="fixture-score-separator">–</span><input class="fixture-score-input" type="number" min="0" step="1" value="${fixture.awayScore ?? ""}" data-inline-score="${escapeHtml(fixture.id)}" data-score-side="away" aria-label="${escapeHtml(fixture.away || "未定")}の得点" ${unassigned ? "disabled" : ""}></span><strong class="away">${escapeHtml(fixture.away || "未定")}</strong></div><div class="fixture-date">${fixture.date ? escapeHtml(formatDate(fixture.date)) : "日程未設定"}${own ? " ・ マイチーム" : ""}</div>${winnerControl}${own ? fixtureSummary(fixture) : ""}</div><div class="fixture-actions">${own && !unassigned ? `<button class="button primary small" data-edit-fixture="${escapeHtml(fixture.id)}">試合詳細を編集</button>` : ""}<button class="text-button" data-delete-fixture="${escapeHtml(fixture.id)}" aria-label="日程を削除">削除</button></div></article>`;
+          return `<article class="fixture-card ${own ? "own-fixture" : ""}"><div><div class="fixture-info"><strong class="home">${escapeHtml(fixture.home || "未定")}</strong><span class="fixture-score"><input class="fixture-score-input" type="number" min="0" step="1" value="${fixture.homeScore ?? ""}" data-inline-score="${escapeHtml(fixture.id)}" data-score-side="home" aria-label="${escapeHtml(fixture.home || "未定")}の得点" ${unassigned ? "disabled" : ""}><span class="fixture-score-separator">–</span><input class="fixture-score-input" type="number" min="0" step="1" value="${fixture.awayScore ?? ""}" data-inline-score="${escapeHtml(fixture.id)}" data-score-side="away" aria-label="${escapeHtml(fixture.away || "未定")}の得点" ${unassigned ? "disabled" : ""}></span><strong class="away">${escapeHtml(fixture.away || "未定")}</strong></div><div class="fixture-date">${fixture.date ? escapeHtml(formatDate(fixture.date)) : "日程未設定"}${own ? " ・ マイチーム" : ""}</div>${winnerControl}${own ? fixtureSummary(fixture) : ""}</div><div class="fixture-actions">${!fixture.bracketSlotId ? `<button class="button small" data-edit-fixture-teams="${escapeHtml(fixture.id)}">対戦チームを編集</button>` : ""}${own && !unassigned ? `<button class="button primary small" data-edit-fixture="${escapeHtml(fixture.id)}">試合詳細を編集</button>` : ""}<button class="text-button" data-delete-fixture="${escapeHtml(fixture.id)}" aria-label="日程を削除">削除</button></div></article>`;
         }).join("") : empty("このラウンドの日程はありません", "日程CSVを選択した大会に取り込んでください。");
       }
       function renderNews() {
@@ -2757,6 +2757,78 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           }
           if (!save()) return;
           closeModal(); render(); showToast(fixture ? "単発試合の日程を更新しました。" : "単発試合の日程を登録しました。");
+        });
+      }
+      function openFixtureTeamsEditor(fixtureId) {
+        const s = season(), context = fixtureEditorContext(s, fixtureId);
+        if (!context || context.friendly) { showToast("編集する大会日程が見つかりません。"); return; }
+        const { competition, fixture } = context;
+        if (fixture.bracketSlotId) {
+          showToast("決勝トーナメントの対戦相手はリーグ管理のトーナメント設定から変更してください。");
+          return;
+        }
+        const teams = competitionTeams(s, competition);
+        if (!teams.length) { showToast("この大会に参加チームが登録されていません。"); return; }
+        const options = new Map(teams.map(team => [team.name.toLowerCase(), team.name]));
+        [fixture.home, fixture.away].filter(Boolean).forEach(name => {
+          const value = String(name).trim();
+          if (value && !options.has(value.toLowerCase())) options.set(value.toLowerCase(), value);
+        });
+        const teamOptions = selected => `<option value="" ${selected ? "" : "selected"} disabled>チームを選択</option>${[...options.values()].map(name => `<option value="${escapeHtml(name)}" ${name.toLowerCase() === String(selected || "").toLowerCase() ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}`;
+        openModal("日程の対戦チームを編集", `<form id="fixture-teams-form">
+          <div class="form-grid">
+            <div class="field"><label for="fixture-home-team">ホームチーム</label><select id="fixture-home-team" name="home" required>${teamOptions(fixture.home)}</select></div>
+            <div class="field"><label for="fixture-away-team">アウェイチーム</label><select id="fixture-away-team" name="away" required>${teamOptions(fixture.away)}</select></div>
+          </div>
+          <p class="help-text">${escapeHtml(competition.name)} ・ ${escapeHtml(fixture.round || "ラウンド未設定")}<br>チーム名だけを修正します。スコア、試合日、選手記録は保持されます。誤ったチーム名は大会参加チームの正しい名前に置き換えてください。</p>
+          <div class="modal-footer"><button class="button" type="button" data-cancel>キャンセル</button><button class="button primary" type="submit">対戦チームを保存</button></div>
+        </form>`);
+        $("#fixture-teams-form").addEventListener("submit", event => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const home = String(data.get("home") || "").trim();
+          const away = String(data.get("away") || "").trim();
+          const validNames = new Set(teams.map(team => team.name.toLowerCase()));
+          if (!validNames.has(home.toLowerCase()) || !validNames.has(away.toLowerCase())) {
+            showToast("ホームとアウェイには、この大会に参加しているチームを選択してください。");
+            return;
+          }
+          if (home.toLowerCase() === away.toLowerCase()) {
+            showToast("ホームとアウェイに同じチームは選択できません。");
+            return;
+          }
+          const oldHome = String(fixture.home || ""), oldAway = String(fixture.away || "");
+          const knockout = roundStage(competition, fixture.round) === "knockout";
+          const oldTieKey = knockout ? tieKeyFor(competition, fixture) : "";
+          const relatedFixtures = knockout ? tieFixtures(competition, fixture) : [fixture];
+          relatedFixtures.forEach(item => {
+            const sameOrder = String(item.home || "").toLowerCase() === oldHome.toLowerCase() &&
+              String(item.away || "").toLowerCase() === oldAway.toLowerCase();
+            const reversedOrder = String(item.home || "").toLowerCase() === oldAway.toLowerCase() &&
+              String(item.away || "").toLowerCase() === oldHome.toLowerCase();
+            if (item.id === fixture.id || sameOrder) {
+              item.home = home;
+              item.away = away;
+            } else if (reversedOrder) {
+              item.home = away;
+              item.away = home;
+            }
+            if (item.legacyMatchId) {
+              const legacyMatch = s.matches.find(match => match.id === item.legacyMatchId);
+              if (legacyMatch) { legacyMatch.home = item.home; legacyMatch.away = item.away; }
+            }
+          });
+          if (knockout) {
+            const newTieKey = tieKeyFor(competition, fixture);
+            delete competition.tieWinners[oldTieKey];
+            delete competition.tiePenalties[oldTieKey];
+            delete competition.tieWinners[newTieKey];
+            delete competition.tiePenalties[newTieKey];
+          }
+          if (!save()) return;
+          closeModal();
+          render();
+          showToast("対戦チームを更新しました。スコアと選手記録は保持されています。");
         });
       }
       const loanDurationMonths = { halfYear: 6, oneYear: 12, twoYears: 24 };
@@ -3991,6 +4063,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         if (target.id === "new-season") createSeason();
         if (target.classList.contains("modal-close") || target.hasAttribute("data-cancel")) closeModal();
         if (target.dataset.editFixture) openFixtureEditor(target.dataset.editFixture);
+        if (target.dataset.editFixtureTeams) openFixtureTeamsEditor(target.dataset.editFixtureTeams);
         if (target.dataset.scoreFixture) openScoreEditor(target.dataset.scoreFixture);
         if (target.dataset.detailTab) activateDetailTab(target.dataset.detailTab);
         if (target.dataset.rankingView) showRankingView(target.dataset.rankingView);
