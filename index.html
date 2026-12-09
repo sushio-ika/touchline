@@ -949,23 +949,23 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         $("#cloud-refresh")?.addEventListener("click", refreshCloudData);
         $("#cloud-logout")?.addEventListener("click", signOutCloud);
       }
-      function downloadCareerBackup() {
+      function downloadCareerBackup(backupState = state, prefix = "touchline-fc27-backup") {
         const backup = {
           format: "touchline-fc27-backup",
           version: 1,
           exportedAt: new Date().toISOString(),
-          state
+          state: backupState
         };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `touchline-fc27-backup-${currentDateISO()}.json`;
+        link.download = `${prefix}-${currentDateISO()}-${Date.now()}.json`;
         document.body.appendChild(link);
         link.click();
         link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 0);
-        showToast("全キャリアデータのバックアップをダウンロードしました。");
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return true;
       }
       function importCareerBackup(event) {
         const input = event.currentTarget;
@@ -1095,15 +1095,25 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         if ($("#modal").open && $("#modal-title").textContent === "クラウド保存・ログイン設定") closeModal();
       }
       function showCloudConflict(remoteData) {
-        openModal("同期するデータを選択", `<p class="help-text">この端末とクラウドに異なるデータがあります。どちらか一方で全キャリアデータを置き換えます。選択しない間は自動同期しません。</p><div class="modal-footer"><button class="button" type="button" id="use-cloud-data">クラウドのデータを使う</button><button class="button primary" type="button" id="use-local-data">この端末のデータをクラウドへ保存</button></div>`, true);
+        openModal("同期するデータを選択", `<p class="help-text">この端末とクラウドに異なるデータがあります。クラウドのデータを適用すると、先にこの端末のデータをJSONファイルでダウンロードします。どちらを選ぶか決まるまでは自動同期しません。</p><div class="modal-footer"><button class="button" type="button" id="use-cloud-data">クラウドのデータを使う</button><button class="button primary" type="button" id="use-local-data">この端末のデータをクラウドへ保存</button></div>`, true);
         $("#use-cloud-data").addEventListener("click", () => {
+          let localData;
           try {
-            localStorage.setItem(`${STORAGE_KEY}-backup-${Date.now()}`, localStorage.getItem(STORAGE_KEY) || "");
+            localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+            if (!localData || !Array.isArray(localData.seasons)) localData = state;
+            downloadCareerBackup(localData, "touchline-fc27-before-cloud-sync");
+          } catch (error) {
+            console.error("端末データのJSONバックアップを作成できませんでした。", error);
+            showToast("端末データをバックアップできませんでした。クラウドデータは適用していません。");
+            return;
+          }
+          try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+            closeModal();
             location.reload();
           } catch (error) {
-            console.error("クラウドデータの適用前に端末データを退避できませんでした。", error);
-            showToast("端末データを退避できません。保存容量を確認してください。");
+            console.error("端末データを置き換えられませんでした。バックアップファイルはダウンロードされています。", error);
+            showToast("端末データのバックアップはダウンロードしましたが、クラウドデータを適用できませんでした。保存容量を確認してください。");
           }
         });
         $("#use-local-data").addEventListener("click", async () => {
