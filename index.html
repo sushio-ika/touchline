@@ -1150,8 +1150,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             location.reload();
             return;
           }
-          const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-          if (stableStringify(local) === stableStringify(remote.data)) {
+          if (stableStringify(state) === stableStringify(remote.data)) {
             cloudSyncEnabled = true;
             updateCloudStatus("クラウド同期中", cloudUser.email || "Googleアカウント", true);
             closeModalIfCloudSettings();
@@ -1171,7 +1170,10 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         if ($("#modal").open && $("#modal-title").textContent === "クラウド保存・ログイン設定") closeModal();
       }
       function showCloudConflict(remoteData) {
-        openModal("同期するデータを選択", `<p class="help-text">この端末とクラウドに異なるデータがあります。クラウドのデータを適用すると、先にこの端末のデータをJSONファイルでダウンロードします。どちらを選ぶか決まるまでは自動同期しません。</p><div class="modal-footer"><button class="button" type="button" id="use-cloud-data">クラウドのデータを使う</button><button class="button primary" type="button" id="use-local-data">この端末のデータをクラウドへ保存</button></div>`, true);
+        cloudSyncEnabled = false;
+        clearTimeout(cloudWriteTimer);
+        cloudWriteTimer = null;
+        openModal("同期するデータを選択", `<p class="help-text">この端末とクラウドに異なるデータがあります。クラウドのデータを適用すると、先にこの端末のデータをJSONファイルでダウンロードします。「この端末のデータをクラウドへ保存」を選ぶと、端末の内容でクラウド全体を置き換えます。どちらを選ぶか決まるまでは自動同期しません。</p><p id="cloud-save-error" class="help-text" role="alert" style="display:none;color:var(--red)"></p><div class="modal-footer"><button class="button" type="button" id="use-cloud-data">クラウドのデータを使う</button><button class="button primary" type="button" id="use-local-data">この端末のデータをクラウドへ保存</button></div>`, true);
         $("#use-cloud-data").addEventListener("click", async () => {
           try {
             downloadCareerBackup(state, "touchline-fc27-before-cloud-sync");
@@ -1190,51 +1192,79 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             showToast(`クラウドデータを適用できませんでした。端末データは保持されています: ${error.message}`);
           }
         });
-        $("#use-local-data").addEventListener("click", async () => {
-          cloudSyncEnabled = true;
-          try {
-            await pushCloudState();
-            updateCloudStatus("クラウド同期中", cloudUser.email || "Googleアカウント", true);
-            closeModal();
-            showToast("この端末のデータをクラウドに保存しました。");
-          } catch (error) {
-            cloudSyncEnabled = false;
-            console.error("端末データをクラウドへ保存できませんでした。", error);
-            showToast(`クラウドへの保存に失敗しました: ${error.message}`);
-          }
-        });
+        $("#use-local-data").addEventListener("click", saveLocalStateToCloud);
       }
       function queueCloudSave() {
         clearTimeout(cloudWriteTimer);
         if (!cloudClient || !cloudUser) return;
-        const client = cloudClient;
-        const userId = cloudUser.id;
-        const email = cloudUser.email || "Googleアカウント";
-        updateCloudStatus("クラウドへ保存中", cloudUser?.email || "Googleアカウント", true);
+        updateCloudStatus("クラウドへ保存中", cloudUser.email || "Googleアカウント", true);
         cloudWriteTimer = setTimeout(() => {
           const snapshot = JSON.parse(JSON.stringify(state));
-          cloudWriteQueue = cloudWriteQueue.then(() => client.from("career_states").upsert({
-            user_id: userId,
-            data: snapshot,
-            updated_at: new Date().toISOString()
-          }, { onConflict: "user_id" })).then(({ error }) => {
-            if (error) throw error;
-            if (cloudUser?.id === userId) updateCloudStatus("クラウド同期中", email, true);
+          saveSnapshotToCloud(snapshot).then(() => {
+            if (cloudUser) updateCloudStatus("クラウド同期中", cloudUser.email || "Googleアカウント", true);
           }).catch(error => {
             console.error("クラウドへの保存に失敗しました。", error);
-            if (cloudUser?.id === userId) updateCloudStatus("クラウド保存エラー", "端末内の変更は保持されています。再接続してください");
+            updateCloudStatus("クラウド保存エラー", "端末内の変更は保持されています。再接続してください");
             showToast(`クラウドへの保存に失敗しました: ${error.message}`);
           });
         }, 500);
       }
-      async function pushCloudState() {
+      async function saveSnapshotToCloud(snapshot) {
         if (!cloudClient || !cloudUser) throw new Error("Supabaseにログインしていません。");
-        const { error } = await cloudClient.from("career_states").upsert({
-          user_id: cloudUser.id,
-          data: JSON.parse(JSON.stringify(state)),
-          updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
-        if (error) throw error;
+        const client = cloudClient;
+        const userId = cloudUser.id;
+        const write = cloudWriteQueue.catch(() => {}).then(async () => {
+          const { data, error } = await client.from("career_states").upsert({
+            user_id: userId,
+            data: snapshot,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "user_id" }).select("user_id, updated_at").single();
+          if (error) throw error;
+          if (!data || data.user_id !== userId) throw new Error("クラウドから保存確認を受け取れませんでした。");
+          return data;
+        });
+        cloudWriteQueue = write.catch(() => {});
+        return write;
+      }
+      async function pushCloudState(snapshot = state) {
+        return saveSnapshotToCloud(JSON.parse(JSON.stringify(snapshot)));
+      }
+      async function saveLocalStateToCloud() {
+        const button = $("#use-local-data");
+        const errorMessage = $("#cloud-save-error");
+        if (!cloudClient || !cloudUser) {
+          const message = "Googleアカウントのログイン状態を確認できません。ログインし直してください。";
+          errorMessage.textContent = message;
+          errorMessage.style.display = "block";
+          showToast(message);
+          return;
+        }
+        errorMessage.textContent = "";
+        errorMessage.style.display = "none";
+        button.disabled = true;
+        button.textContent = "保存中…";
+        clearTimeout(cloudWriteTimer);
+        cloudWriteTimer = null;
+        cloudSyncEnabled = false;
+        updateCloudStatus("端末データをクラウドへ保存中", cloudUser.email || "Googleアカウント", true);
+        const snapshot = JSON.parse(JSON.stringify(state));
+        try {
+          await pushCloudState(snapshot);
+          cloudSyncEnabled = true;
+          updateCloudStatus("クラウド同期中", cloudUser.email || "Googleアカウント", true);
+          closeModal();
+          showToast("端末データをクラウドへ保存し、保存確認まで完了しました。");
+        } catch (error) {
+          cloudSyncEnabled = false;
+          updateCloudStatus("クラウド保存エラー", "端末データは変更していません。エラーを確認してください");
+          console.error("端末データをクラウドへ保存できませんでした。", error);
+          const message = `クラウドへの保存に失敗しました: ${error.message}`;
+          errorMessage.textContent = `${message} 端末データは保持されています。`;
+          errorMessage.style.display = "block";
+          showToast(message);
+          button.disabled = false;
+          button.textContent = "この端末のデータをクラウドへ保存";
+        }
       }
       async function refreshCloudData() {
         if (!cloudUser) return;
