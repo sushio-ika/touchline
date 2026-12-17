@@ -1097,9 +1097,10 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
       function showCloudConflict(remoteData) {
         openModal("同期するデータを選択", `<p class="help-text">この端末とクラウドに異なるデータがあります。クラウドのデータを適用すると、先にこの端末のデータをJSONファイルでダウンロードします。どちらを選ぶか決まるまでは自動同期しません。</p><div class="modal-footer"><button class="button" type="button" id="use-cloud-data">クラウドのデータを使う</button><button class="button primary" type="button" id="use-local-data">この端末のデータをクラウドへ保存</button></div>`, true);
         $("#use-cloud-data").addEventListener("click", () => {
-          let localData;
+          let localData, localSnapshot;
           try {
-            localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+            localSnapshot = localStorage.getItem(STORAGE_KEY);
+            localData = JSON.parse(localSnapshot || "null");
             if (!localData || !Array.isArray(localData.seasons)) localData = state;
             downloadCareerBackup(localData, "touchline-fc27-before-cloud-sync");
           } catch (error) {
@@ -1108,12 +1109,20 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             return;
           }
           try {
+            localStorage.removeItem(STORAGE_KEY);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
             closeModal();
             location.reload();
           } catch (error) {
-            console.error("端末データを置き換えられませんでした。バックアップファイルはダウンロードされています。", error);
-            showToast("端末データのバックアップはダウンロードしましたが、クラウドデータを適用できませんでした。保存容量を確認してください。");
+            try {
+              if (localSnapshot !== null) localStorage.setItem(STORAGE_KEY, localSnapshot);
+            } catch (restoreError) {
+              console.error("クラウドデータの適用に失敗し、元の端末データも復元できませんでした。JSONバックアップを使用してください。", restoreError);
+              showToast("端末データを復元できませんでした。先ほどダウンロードしたJSONバックアップを保管してください。");
+              return;
+            }
+            console.error("端末データを置き換えられませんでした。元の端末データは復元しました。", error);
+            showToast("クラウドデータを適用できませんでした。端末データは保持されています。保存容量を確認して再試行してください。");
           }
         });
         $("#use-local-data").addEventListener("click", async () => {
