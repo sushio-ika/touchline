@@ -551,10 +551,51 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    (() => {
+    (async () => {
       const STORAGE_KEY = "touchline-fc27-career-v1";
       const CLOUD_CONFIG_KEY = "touchline-fc27-cloud-config-v1";
+      const LOCAL_DB_NAME = "touchline-fc27-local";
+      const LOCAL_DB_STORE = "app-state";
       const FILE_CLOUD_CONFIG = { projectUrl: "https://gbgemtdjlzoyibrjplcj.supabase.co", anonKey: "sb_publishable_OR8OhjYPJcUeedY4sXJN1Q_w3qJFN1f" };
+      function openLocalDatabase() {
+        if (!window.indexedDB) return Promise.reject(new Error("このブラウザーではIndexedDBを利用できません。"));
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(LOCAL_DB_NAME, 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(LOCAL_DB_STORE)) request.result.createObjectStore(LOCAL_DB_STORE);
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error("端末データベースを開けません。"));
+        });
+      }
+      async function readIndexedDbState() {
+        const db = await openLocalDatabase();
+        try {
+          return await new Promise((resolve, reject) => {
+            const transaction = db.transaction(LOCAL_DB_STORE, "readonly");
+            const request = transaction.objectStore(LOCAL_DB_STORE).get("career-state");
+            request.onsuccess = () => resolve(request.result || null);
+            request.onerror = () => reject(request.error || new Error("端末データを読み込めません。"));
+            transaction.onabort = () => reject(transaction.error || new Error("端末データの読み込みが中断されました。"));
+          });
+        } finally {
+          db.close();
+        }
+      }
+      async function writeIndexedDbState(value) {
+        const db = await openLocalDatabase();
+        try {
+          await new Promise((resolve, reject) => {
+            const transaction = db.transaction(LOCAL_DB_STORE, "readwrite");
+            transaction.objectStore(LOCAL_DB_STORE).put(value, "career-state");
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error("端末データを保存できません。"));
+            transaction.onabort = () => reject(transaction.error || new Error("端末データの保存が中断されました。"));
+          });
+        } finally {
+          db.close();
+        }
+      }
       const pages = { dashboard: "ダッシュボード", myteam: "マイチーム", news: "ニュース", rankings: "ランキング", players: "選手データ", league: "リーグ管理", schedule: "日程管理" };
       const safeNumber = value => Number.isFinite(Number(value)) ? Number(value) : 0;
       const ownGoalValue = "__own_goal__";
@@ -590,6 +631,8 @@
       };
       let state;
       let hasSavedLocalData = false;
+      let indexedDbStorageEnabled = false;
+      let indexedDbWriteQueue = Promise.resolve();
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         hasSavedLocalData = Boolean(saved);
@@ -598,6 +641,16 @@
       } catch (error) {
         console.error("キャリアデータの読み込みに失敗しました。", error);
         state = seed;
+      }
+      try {
+        const indexedDbState = await readIndexedDbState();
+        if (indexedDbState && Array.isArray(indexedDbState.seasons) && indexedDbState.seasons.length) {
+          state = indexedDbState;
+          hasSavedLocalData = true;
+          indexedDbStorageEnabled = true;
+        }
+      } catch (error) {
+        console.error("IndexedDBの端末データを読み込めませんでした。", error);
       }
       state.seasons.forEach((item, seasonIndex) => {
         item.players = Array.isArray(item.players) ? item.players : [];
@@ -811,12 +864,34 @@
         document.querySelectorAll("[data-player-panel]").forEach(panel => panel.classList.toggle("active", panel.dataset.playerPanel === name));
       }
       function save() {
+        if (indexedDbStorageEnabled) {
+          const snapshot = JSON.parse(JSON.stringify(state));
+          indexedDbWriteQueue = indexedDbWriteQueue.catch(() => {}).then(() => writeIndexedDbState(snapshot));
+          indexedDbWriteQueue.catch(error => {
+            console.error("IndexedDBへのキャリアデータ保存に失敗しました。", error);
+            showToast(`端末内の保存に失敗しました: ${error.message}`);
+          });
+          if (cloudSyncEnabled) queueCloudSave();
+          return true;
+        }
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           if (cloudSyncEnabled) queueCloudSave();
           return true;
         } catch (error) {
           console.error("キャリアデータを保存できませんでした。", error);
+          if (error?.name === "QuotaExceededError" && window.indexedDB) {
+            indexedDbStorageEnabled = true;
+            const snapshot = JSON.parse(JSON.stringify(state));
+            indexedDbWriteQueue = indexedDbWriteQueue.catch(() => {}).then(() => writeIndexedDbState(snapshot));
+            indexedDbWriteQueue.catch(indexedDbError => {
+              console.error("IndexedDBへのキャリアデータ保存にも失敗しました。", indexedDbError);
+              showToast(`端末内の保存に失敗しました: ${indexedDbError.message}`);
+            });
+            if (cloudSyncEnabled) queueCloudSave();
+            showToast("ブラウザー保存容量のため、端末データをIndexedDBへ保存します。");
+            return true;
+          }
           showToast("保存に失敗しました。ブラウザーの保存容量を確認してください。");
           return false;
         }
@@ -1070,7 +1145,8 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             return;
           }
           if (!hasSavedLocalData) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.data));
+            await writeIndexedDbState(remote.data);
+            indexedDbStorageEnabled = true;
             location.reload();
             return;
           }
@@ -1096,33 +1172,22 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
       }
       function showCloudConflict(remoteData) {
         openModal("同期するデータを選択", `<p class="help-text">この端末とクラウドに異なるデータがあります。クラウドのデータを適用すると、先にこの端末のデータをJSONファイルでダウンロードします。どちらを選ぶか決まるまでは自動同期しません。</p><div class="modal-footer"><button class="button" type="button" id="use-cloud-data">クラウドのデータを使う</button><button class="button primary" type="button" id="use-local-data">この端末のデータをクラウドへ保存</button></div>`, true);
-        $("#use-cloud-data").addEventListener("click", () => {
-          let localData, localSnapshot;
+        $("#use-cloud-data").addEventListener("click", async () => {
           try {
-            localSnapshot = localStorage.getItem(STORAGE_KEY);
-            localData = JSON.parse(localSnapshot || "null");
-            if (!localData || !Array.isArray(localData.seasons)) localData = state;
-            downloadCareerBackup(localData, "touchline-fc27-before-cloud-sync");
+            downloadCareerBackup(state, "touchline-fc27-before-cloud-sync");
           } catch (error) {
             console.error("端末データのJSONバックアップを作成できませんでした。", error);
             showToast("端末データをバックアップできませんでした。クラウドデータは適用していません。");
             return;
           }
           try {
-            localStorage.removeItem(STORAGE_KEY);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+            await writeIndexedDbState(remoteData);
+            indexedDbStorageEnabled = true;
             closeModal();
             location.reload();
           } catch (error) {
-            try {
-              if (localSnapshot !== null) localStorage.setItem(STORAGE_KEY, localSnapshot);
-            } catch (restoreError) {
-              console.error("クラウドデータの適用に失敗し、元の端末データも復元できませんでした。JSONバックアップを使用してください。", restoreError);
-              showToast("端末データを復元できませんでした。先ほどダウンロードしたJSONバックアップを保管してください。");
-              return;
-            }
-            console.error("端末データを置き換えられませんでした。元の端末データは復元しました。", error);
-            showToast("クラウドデータを適用できませんでした。端末データは保持されています。保存容量を確認して再試行してください。");
+            console.error("クラウドデータをIndexedDBへ適用できませんでした。端末データは変更していません。", error);
+            showToast(`クラウドデータを適用できませんでした。端末データは保持されています: ${error.message}`);
           }
         });
         $("#use-local-data").addEventListener("click", async () => {
