@@ -133,7 +133,7 @@
     .player-history-filter { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: var(--muted); font-size: 10px; }
     .player-history-filter input { accent-color: var(--green); }
     .player-history-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 9px; }
-    .player-history-table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 10px; }
+    .player-history-table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 10px; }
     .player-history-table th { padding: 11px 10px; color: var(--muted); background: #1a231d; text-align: left; font-size: 9px; white-space: nowrap; }
     .player-history-table td { padding: 10px; border-top: 1px solid #263129; white-space: nowrap; }
     .player-history-table tr:hover { background: #1b251e; }
@@ -234,6 +234,7 @@
       .myteam-rankings { grid-template-columns: 1fr; }
     }
     .myteam-fixture-list { display: grid; gap: 10px; margin-bottom: 16px; }
+    .myteam-fixture-filter { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; white-space: nowrap; }
     .myteam-fixture { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 15px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
     .myteam-fixture-meta { margin-bottom: 9px; color: var(--muted); font-size: 10px; }
     .myteam-fixture-score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 15px; }
@@ -266,6 +267,23 @@
     .opponent-analysis-stat span { display: block; color: var(--muted); font-size: 9px; }
     .opponent-analysis-stat strong { display: block; margin-top: 5px; font-size: 14px; }
     .opponent-analysis-note { margin: 12px 0 0; color: #bdc7bf; font-size: 10px; line-height: 1.7; }
+    .opponent-h2h { margin-top: 14px; }
+    .opponent-h2h h3 { margin: 0 0 8px; font-size: 12px; }
+    .opponent-h2h-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .opponent-h2h-match { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 12px; padding: 9px 11px; border: 1px solid #29352c; border-radius: 8px; background: #19221b; }
+    .opponent-h2h-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 9px; }
+    .opponent-h2h-score { font-size: 11px; }
+    .opponent-h2h-result { grid-column: 2; grid-row: 1 / span 2; font-size: 10px; font-weight: 800; }
+    .opponent-h2h-result.win { color: var(--green); }
+    .opponent-h2h-result.draw { color: #c2cbc4; }
+    .opponent-h2h-result.loss { color: #ff827a; }
+    .opponent-h2h-open { grid-column: 1 / -1; justify-self: start; padding: 0; font-size: 9px; }
+    .opponent-h2h details { margin-top: 8px; color: var(--muted); font-size: 10px; }
+    .opponent-h2h summary { cursor: pointer; }
+    .opponent-fit-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .opponent-fit-player { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #29352c; border-radius: 8px; background: #19221b; font-size: 10px; }
+    .opponent-fit-player span { color: var(--muted); text-align: right; }
+    .opponent-fit-empty { margin: 0; color: var(--muted); font-size: 10px; }
     .news-highlights { display: grid; gap: 8px; padding: 14px 20px; }
     .news-highlight { display: grid; grid-template-columns: 7px minmax(0, 1fr); align-items: start; gap: 9px; color: #d3dbd5; font-size: 11px; line-height: 1.65; }
     .news-highlight::before { width: 6px; height: 6px; margin-top: 6px; border-radius: 50%; background: var(--green); content: ""; }
@@ -308,6 +326,17 @@
     .detail-tab.active { border-bottom-color: var(--green); color: var(--text); }
     .detail-tab-panel { display: none; }
     .detail-tab-panel.active { display: block; }
+    .squad-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 14px; }
+    .squad-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
+    .squad-card-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .squad-card-heading h3 { margin: 0; font-size: 13px; }
+    .squad-card-heading span { color: var(--muted); font-size: 10px; }
+    .squad-formation-control { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: 10px; }
+    .squad-formation-control select { min-width: 0; min-height: 34px; }
+    .squad-lineup-list { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .squad-lineup-row { display: grid; grid-template-columns: minmax(40px, auto) minmax(0, 1fr); align-items: center; gap: 8px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 7px; background: #141c16; }
+    .squad-position-label { color: var(--text); font-size: 11px; font-weight: 700; }
+    .squad-player-select { width: 100%; min-width: 0; min-height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: #111813; font-size: 11px; }
     .formation-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
     .formation-choice { display: flex; align-items: center; gap: 12px; }
     .formation-toolbar select { min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: #111813; }
@@ -342,6 +371,7 @@
       .dashboard-grid, .section-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
+      .squad-board { grid-template-columns: 1fr; }
       .app { display: block; padding-bottom: 64px; }
       .sidebar { position: fixed; z-index: 5; inset: auto 0 0; height: 60px; padding: 5px 7px; border-top: 1px solid var(--line); border-right: 0; background: #131a15; }
       .brand, .nav-label, .sidebar-bottom { display: none; }
@@ -466,7 +496,7 @@
           <div class="card" style="margin-bottom:15px"><div class="toolbar"><label for="myteam-competition-select" class="muted" style="font-size:11px">集計範囲</label><select class="competition-select" id="myteam-competition-select" aria-label="表示する大会を選択"></select></div></div>
           <div class="stats" id="myteam-stats"></div>
           <div class="myteam-content" id="myteam-content">
-            <section class="card"><div class="card-heading"><div><h2>マイチームの試合</h2><p>試合結果とイベントを確認し、編集画面から更新</p></div></div><div id="myteam-fixtures" class="myteam-fixture-list"></div></section>
+            <section class="card"><div class="card-heading"><div><h2>マイチームの試合</h2><p>試合結果とイベントを確認し、編集画面から更新</p></div><label class="myteam-fixture-filter"><input id="hide-completed-fixtures" type="checkbox" checked>終了した試合を隠す</label></div><div id="myteam-fixtures" class="myteam-fixture-list"></div></section>
             <aside class="myteam-rankings" aria-label="チーム内ランキング">
               <section class="card"><div class="card-heading"><div><h2>得点ランキング</h2><p id="goal-ranking-scope">すべての大会</p></div><button class="text-button" data-ranking-view="goals">すべて見る →</button></div><div id="goal-ranking" class="rank-list"></div></section>
               <section class="card"><div class="card-heading"><div><h2>アシストランキング</h2><p id="assist-ranking-scope">すべての大会</p></div><button class="text-button" data-ranking-view="assists">すべて見る →</button></div><div id="assist-ranking" class="rank-list"></div></section>
@@ -498,6 +528,7 @@
           <div class="page-heading"><div><p class="eyebrow">SQUAD DATA</p><h1>選手データ</h1><p class="subtitle">選手名をクリックすると試合履歴を確認できます。編集ボタンから選手の基本情報を変更できます。</p></div><div class="toolbar"><button class="button" data-action="export-players">↓ CSV出力</button><button class="button" data-action="add-player">＋ 選手を追加</button><button class="button primary" data-action="add-transfer">⇄ 移籍を登録</button></div></div>
           <div class="detail-tabs" role="tablist" aria-label="選手データの表示">
             <button class="detail-tab active" type="button" role="tab" aria-selected="true" data-player-tab="roster">選手一覧</button>
+            <button class="detail-tab" type="button" role="tab" aria-selected="false" data-player-tab="squads">チーム編成</button>
             <button class="detail-tab" type="button" role="tab" aria-selected="false" data-player-tab="transfers">移籍履歴</button>
           </div>
           <section class="detail-tab-panel active" data-player-panel="roster">
@@ -508,6 +539,13 @@
             <section class="card" id="loaned-players-card" style="margin-top:15px"><div class="card-heading"><div><h2>レンタル中の選手</h2><p>他クラブへレンタル中の選手は試合メンバーに選択できません</p></div></div><div id="loaned-player-list" class="fixture-list"></div></section>
             <section class="card" style="margin-top:15px">
               <div class="import-box"><h3>選手をCSVから一括登録</h3><p>列は「背番号・名前・ポジション・年齢・身長・利き足」です。1行目にこのヘッダーを含むCSVを選んでください。CSVで追加した選手は自分のチームに所属します。テンプレートもダウンロードできます。</p><div class="import-actions"><button class="button small" data-action="player-template">CSVテンプレート</button><button class="button small" data-action="import-players">CSVファイルを選択</button><input class="file-input" type="file" id="player-file" accept=".csv,text/csv"></div></div>
+            </section>
+          </section>
+          <section class="detail-tab-panel" data-player-panel="squads">
+            <section class="card">
+              <div class="card-heading"><div><h2>チーム編成・選手序列</h2><p>各チームにフォーメーションを設定して11人を配置します。試合ごとのスタメン・サブ設定とは別に管理されます。</p></div><button class="button primary small" type="button" data-action="add-squad-team">＋ チームを追加</button></div>
+              <p class="help-text">選手は複数チームに登録できます。各チーム内では同じ選手を複数ポジションに配置できません。</p>
+              <div id="squad-board" class="squad-board"></div>
             </section>
           </section>
           <section class="detail-tab-panel" data-player-panel="transfers">
@@ -667,6 +705,24 @@
           fixture.competition = "親善試合";
         });
         item.transfers.forEach((transfer, index) => { if (!transfer.id) transfer.id = `tr-${seasonIndex}-${index}`; });
+        item.squadTeams = Array.isArray(item.squadTeams) ? item.squadTeams : [];
+        if (!item.squadTeams.length) {
+          item.squadTeams = ["1stチーム", "2ndチーム", "3rdチーム"].map((name, index) => ({ id: `${item.id}-squad-${index + 1}`, name }));
+        } else {
+          item.squadTeams = item.squadTeams.map((squad, index) => squad && typeof squad === "object"
+            ? squad
+            : { id: `${item.id}-squad-${index + 1}`, name: String(squad || "") });
+        }
+        const squadTeamIds = new Set();
+        item.squadTeams.forEach((squad, index) => {
+          squad.id = String(squad.id || "");
+          if (!squad.id || squadTeamIds.has(squad.id)) squad.id = `${item.id}-squad-${index + 1}`;
+          while (squadTeamIds.has(squad.id)) squad.id = `${squad.id}-${index + 1}`;
+          squad.name = String(squad.name || "").trim() || `チーム${index + 1}`;
+          squad.formation = String(squad.formation || "4-3-3");
+          squad.lineup = squad.lineup && typeof squad.lineup === "object" && !Array.isArray(squad.lineup) ? squad.lineup : {};
+          squadTeamIds.add(squad.id);
+        });
         item.teams.forEach(team => {
           team.name = String(team.name || "").trim();
           team.players = Array.isArray(team.players) ? team.players : [];
@@ -676,6 +732,19 @@
           delete player.overall;
           player.height = safeNumber(player.height);
           player.foot = player.foot || "";
+        });
+        const legacySquadPositions = ["LW", "ST", "RW", "LCM", "CM", "RCM", "LB", "LCB", "RCB", "RB", "GK"];
+        item.players.forEach(player => {
+          const slot = Number(player.squadSlot);
+          const squad = item.squadTeams.find(team => team.id === player.squadTeamId);
+          if (squad && Number.isInteger(slot) && slot >= 1 && slot <= legacySquadPositions.length) {
+            const position = legacySquadPositions[slot - 1];
+            if (!squad.lineup[position] && !Object.values(squad.lineup).includes(player.id)) {
+              squad.lineup[position] = player.id;
+            }
+          }
+          delete player.squadTeamId;
+          delete player.squadSlot;
         });
         if (!Array.isArray(item.competitions) || !item.competitions.length) {
           const competitionNames = [...new Set([item.league, ...item.matches.map(match => match.competition)].filter(Boolean))];
@@ -755,6 +824,8 @@
       }
       let currentPage = "dashboard";
       let myteamCompetitionFilter = "all";
+      let hideCompletedMyTeamFixtures = true;
+      let fixtureReturnContext = null;
       let newsCompetitionFilter = "all";
       let playerSort = { key: "position", direction: "asc" };
       let playerManagementView = "roster";
@@ -854,7 +925,7 @@
         });
       }
       function showPlayerDataTab(name) {
-        if (!["roster", "transfers"].includes(name)) return;
+        if (!["roster", "squads", "transfers"].includes(name)) return;
         playerManagementView = name;
         document.querySelectorAll("[data-player-tab]").forEach(tab => {
           const active = tab.dataset.playerTab === name;
@@ -1608,7 +1679,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           ? (matches.reduce((sum, match) => sum + match[key], 0) / matches.length).toFixed(1)
           : "—";
         const clubKey = teamKey(s.club);
-        const headToHeadResults = matches => matches.filter(fixture => fixtureHasScore(fixture) &&
+        const headToHeadResults = (matches, historySeason) => matches.filter(fixture => fixtureHasScore(fixture) &&
           ((teamKey(fixture.home) === clubKey && teamKey(fixture.away) === opponentKey) ||
            (teamKey(fixture.away) === clubKey && teamKey(fixture.home) === opponentKey))
         ).map(fixture => {
@@ -1616,12 +1687,16 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           const oppScore = teamKey(fixture.home) === clubKey ? safeNumber(fixture.awayScore) : safeNumber(fixture.homeScore);
           return {
             date: fixture.date || "",
-            result: ownScore > oppScore ? "W" : ownScore === oppScore ? "D" : "L"
+            result: ownScore > oppScore ? "W" : ownScore === oppScore ? "D" : "L",
+            home: fixture.home, away: fixture.away,
+            homeScore: safeNumber(fixture.homeScore), awayScore: safeNumber(fixture.awayScore),
+            competitionName: fixture.competitionName || "",
+            seasonId: historySeason.id, seasonName: historySeason.name, fixture
           };
         });
-        const currentHeadToHead = headToHeadResults(currentMatches);
+        const currentHeadToHead = headToHeadResults(currentMatches, s);
         const previousHeadToHead = previousSeasons.flatMap(previous =>
-          headToHeadResults(recordedMatches(previous))
+          headToHeadResults(recordedMatches(previous), previous)
         ).sort((a, b) => String(a.date).localeCompare(String(b.date)));
         const allHeadToHead = [...previousHeadToHead, ...currentHeadToHead]
           .sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -1640,6 +1715,63 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             : h2hPointsPerMatch <= 0.75
               ? `苦手傾向（${allHeadToHead.length}試合）`
               : `互角（${allHeadToHead.length}試合）`;
+        const currentRosterByName = new Map(s.players
+          .filter(player => player.teamId === s.ownTeamId)
+          .map(player => [String(player.name || "").trim().toLowerCase(), player]));
+        const playerFitStats = new Map([...currentRosterByName.values()].map(player => [player.id, {
+          player, appearances: 0, ratingTotal: 0, ratedMatches: 0, goals: 0, assists: 0
+        }]));
+        const historySeasonsById = new Map([...previousSeasons, s].map(historySeason => [historySeason.id, historySeason]));
+        allHeadToHead.forEach(match => {
+          const historySeason = historySeasonsById.get(match.seasonId);
+          if (!historySeason) return;
+          const historicalPlayers = new Map((historySeason.players || []).map(player => [player.id, player]));
+          const appeared = new Set();
+          const currentPlayerForHistoryId = playerId => {
+            const historicalPlayer = historicalPlayers.get(playerId);
+            if (!historicalPlayer || historicalPlayer.teamId !== historySeason.ownTeamId) return null;
+            return currentRosterByName.get(String(historicalPlayer.name || "").trim().toLowerCase()) || null;
+          };
+          (match.fixture.performance || []).forEach(record => {
+            const player = currentPlayerForHistoryId(record.playerId);
+            if (!player) return;
+            const stats = playerFitStats.get(player.id);
+            const hasRating = record.rating !== "" && record.rating !== undefined && record.rating !== null && Number.isFinite(Number(record.rating));
+            if (hasRating) {
+              stats.ratingTotal += Number(record.rating);
+              stats.ratedMatches++;
+              appeared.add(player.id);
+            }
+            if (record.status === "start" || record.status === "sub" || safeNumber(record.minutes) > 0) appeared.add(player.id);
+          });
+          (match.fixture.goals || []).forEach(goal => {
+            [["scorer", "goals"], ["assistant", "assists"]].forEach(([nameKey, statKey]) => {
+              const player = currentRosterByName.get(String(goal[nameKey] || "").trim().toLowerCase());
+              if (!player) return;
+              playerFitStats.get(player.id)[statKey]++;
+              appeared.add(player.id);
+            });
+          });
+          appeared.forEach(playerId => playerFitStats.get(playerId).appearances++);
+        });
+        const bestOpponentPlayers = [...playerFitStats.values()]
+          .filter(item => item.appearances && (item.ratedMatches || item.goals || item.assists))
+          .map(item => ({ ...item, averageRating: item.ratedMatches ? item.ratingTotal / item.ratedMatches : null }))
+          .sort((a, b) => (b.averageRating ?? -1) - (a.averageRating ?? -1) ||
+            (b.goals + b.assists) - (a.goals + a.assists) ||
+            b.appearances - a.appearances ||
+            a.player.name.localeCompare(b.player.name, "ja"))
+          .slice(0, 3);
+        const renderHeadToHeadList = matches => `<ul class="opponent-h2h-list">${matches.map(match => {
+          const resultLabel = match.result === "W" ? "勝ち" : match.result === "D" ? "引き分け" : "負け";
+          return `<li class="opponent-h2h-match"><div class="opponent-h2h-meta"><span>${escapeHtml(match.seasonName)}</span><span>${escapeHtml(match.competitionName)}</span><span>${escapeHtml(formatDate(match.date))}</span></div><strong class="opponent-h2h-score">${escapeHtml(match.home)} ${match.homeScore} – ${match.awayScore} ${escapeHtml(match.away)}</strong><span class="opponent-h2h-result ${match.result === "W" ? "win" : match.result === "D" ? "draw" : "loss"}">${resultLabel}</span><button class="text-button opponent-h2h-open" type="button" data-open-fixture="${escapeHtml(match.fixture.id)}" data-open-season="${escapeHtml(match.seasonId)}">試合詳細を見る →</button></li>`;
+        }).join("")}</ul>`;
+        const headToHeadHistory = allHeadToHead.length
+          ? `<section class="opponent-h2h"><h3>直接対決の記録</h3>${renderHeadToHeadList(allHeadToHead.slice(-5).reverse())}${allHeadToHead.length > 5 ? `<details><summary>全${allHeadToHead.length}試合を表示</summary>${renderHeadToHeadList([...allHeadToHead].reverse())}</details>` : ""}</section>`
+          : `<section class="opponent-h2h"><h3>直接対決の記録</h3><p class="opponent-fit-empty">記録された対戦はありません。</p></section>`;
+        const opponentPlayerCompatibility = bestOpponentPlayers.length
+          ? `<ol class="opponent-fit-list">${bestOpponentPlayers.map(item => `<li class="opponent-fit-player"><strong>${escapeHtml(item.player.name)}</strong><span>${item.averageRating === null ? "評価記録なし" : `平均評価 ${item.averageRating.toFixed(1)}`} · ${item.appearances}試合 · ${item.goals}G ${item.assists}A</span></li>`).join("")}</ol>`
+          : `<p class="opponent-fit-empty">過去対戦の選手別評価・得点記録がありません。</p>`;
         const table = s.competitions.find(competition => competition.id === next.competitionId && competition.format === "league")
           ? standings(s, s.competitions.find(competition => competition.id === next.competitionId))
           : [];
@@ -1660,7 +1792,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           ["過去シーズン対戦", previousHeadToHead.length ? resultSummary(previousHeadToHead) : "対戦記録なし"],
           ["通算の相性", compatibility]
         ];
-        card.innerHTML = `<div class="card-heading"><div><h2>次戦の対戦相手分析</h2><p>${escapeHtml(next.competitionName)} ・ ${escapeHtml(formatDate(next.date))} ・ ${ownIsHome ? "ホーム" : "アウェイ"}</p></div><button class="text-button" data-goto="schedule">日程を見る →</button></div><div class="opponent-analysis-score"><strong>${escapeHtml(s.club)}</strong><span>vs</span><strong>${escapeHtml(opponent)}</strong></div><div class="opponent-analysis-grid">${stats.map(([label, value]) => `<div class="opponent-analysis-stat"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><p class="opponent-analysis-note">${escapeHtml(opponent)}の今季記録${opponentResults.length}試合。${escapeHtml(trend)}${allHeadToHead.length ? ` 通算対戦は${resultSummary(allHeadToHead)}。相性は通算対戦の勝ち点/試合で判定し、3試合未満はデータ不足としています。` : " 過去シーズンに自チームとの直接対戦記録はありません。"}</p>`;
+        card.innerHTML = `<div class="card-heading"><div><h2>次戦の対戦相手分析</h2><p>${escapeHtml(next.competitionName)} ・ ${escapeHtml(formatDate(next.date))} ・ ${ownIsHome ? "ホーム" : "アウェイ"}</p></div><button class="text-button" data-goto="schedule">日程を見る →</button></div><div class="opponent-analysis-score"><strong>${escapeHtml(s.club)}</strong><span>vs</span><strong>${escapeHtml(opponent)}</strong></div><div class="opponent-analysis-grid">${stats.map(([label, value]) => `<div class="opponent-analysis-stat"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>${headToHeadHistory}<section class="opponent-h2h"><h3>相性のいい選手（過去対戦の平均評価順）</h3>${opponentPlayerCompatibility}</section><p class="opponent-analysis-note">${escapeHtml(opponent)}の今季記録${opponentResults.length}試合。${escapeHtml(trend)}${allHeadToHead.length ? ` 通算対戦は${resultSummary(allHeadToHead)}。相性は通算対戦の勝ち点/試合で判定し、3試合未満はデータ不足としています。` : " 過去シーズンに自チームとの直接対戦記録はありません。"}</p>`;
       }
       function renderDashboard() {
         const s = season(), results = getResults(s);
@@ -1786,8 +1918,52 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             </div>
             <div class="toolbar"><span class="muted">${loanDurationLabel(player.loan.duration) ? `${escapeHtml(loanDurationLabel(player.loan.duration))} · ` : ""}${escapeHtml(formatDate(player.loan.startDate))} ～ ${escapeHtml(formatDate(player.loan.endDate))}</span><button class="text-button" data-edit-player="${escapeHtml(player.id)}">選手情報を編集</button><button class="text-button" data-end-loan="${escapeHtml(player.id)}">レンタル終了</button></div>
           </article>`).join("") : empty("レンタル中の選手はいません", "他クラブへのレンタル期間中は、ここに表示されます。");
+        renderSquadBoard(s);
         renderTransferList(s);
         showPlayerDataTab(playerManagementView);
+      }
+      function renderSquadBoard(s = season()) {
+        const roster = playersByNumber(playerListPlayers(s).filter(player => player.teamId === s.ownTeamId && !loanedOutNow(player)));
+        const rosterIds = new Set(roster.map(player => player.id));
+        s.squadTeams.forEach(squad => {
+          if (!formations[squad.formation]) squad.formation = "4-3-3";
+          if (!squad.lineup || typeof squad.lineup !== "object" || Array.isArray(squad.lineup)) squad.lineup = {};
+          const positions = new Set(formations[squad.formation].map(([position]) => position));
+          const assignedPlayers = new Set();
+          Object.entries(squad.lineup).forEach(([position, playerId]) => {
+            if (!positions.has(position) || assignedPlayers.has(playerId)) delete squad.lineup[position];
+            else assignedPlayers.add(playerId);
+          });
+        });
+        const unassignedCount = roster.filter(player => !s.squadTeams.some(squad => Object.values(squad.lineup).includes(player.id))).length;
+        $("#squad-board").innerHTML = `${s.squadTeams.map((squad, index) => {
+          const lineup = squad.lineup;
+          const assignedPlayers = new Set(Object.values(lineup).filter(playerId => rosterIds.has(playerId)));
+          return `<article class="squad-card">
+            <div class="squad-card-heading"><h3>${escapeHtml(squad.name)}</h3><span>優先順位 ${index + 1} · ${assignedPlayers.size}/11人</span></div>
+            <label class="squad-formation-control">フォーメーション
+              <select class="filter-select" data-squad-formation="${escapeHtml(squad.id)}" aria-label="${escapeHtml(squad.name)}のフォーメーション">${Object.keys(formations).map(name => `<option value="${escapeHtml(name)}" ${squad.formation === name ? "selected" : ""}>${escapeHtml(name)}</option>`).join("")}</select>
+            </label>
+            <ul class="squad-lineup-list">${squadLineupMarkup(squad, roster)}</ul>
+          </article>`;
+        }).join("") || empty("チームがありません", "「チームを追加」から編成枠を作成してください。")}<p class="muted" style="grid-column:1/-1;font-size:10px">未割当の選手：${unassignedCount}人</p>`;
+      }
+      function squadLineupMarkup(squad, roster) {
+        return formations[squad.formation].map(([position, label]) => {
+          const selectedId = squad.lineup[position] || "";
+          const alreadySelected = new Set(Object.entries(squad.lineup)
+            .filter(([assignedPosition]) => assignedPosition !== position)
+            .map(([, playerId]) => playerId)
+            .filter(Boolean));
+          const options = roster
+            .filter(player => !alreadySelected.has(player.id) || player.id === selectedId)
+            .map(player => `<option value="${escapeHtml(player.id)}" ${selectedId === player.id ? "selected" : ""}>${player.number ? `${escapeHtml(player.number)} · ` : ""}${escapeHtml(player.name)}</option>`)
+            .join("");
+          return `<li class="squad-lineup-row">
+            <span class="squad-position-label">${escapeHtml(label)}</span>
+            <select class="squad-player-select" data-squad-team="${escapeHtml(squad.id)}" data-squad-position="${escapeHtml(position)}" aria-label="${escapeHtml(squad.name)} ${escapeHtml(label)}の選手"><option value="">選手を選択</option>${options}</select>
+          </li>`;
+        }).join("");
       }
       function renderTransferList(s = season()) {
         const transfers = [...s.transfers].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
@@ -1879,6 +2055,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             <td>${activity(goals, "⚽", "ゴール")}</td>
             <td>${activity(assists, "🅰", "アシスト")}</td>
             <td><span class="player-history-rating ${ratingClass}">${rating || "—"}</span></td>
+            <td><button class="text-button" type="button" data-open-fixture="${escapeHtml(fixture.id)}" data-open-season="${escapeHtml(s.id)}" aria-label="${escapeHtml(formatDate(fixture.date))}の試合詳細を開く">詳細 →</button></td>
           </tr>`;
         }).join("");
         const played = fixtures.filter(fixture => {
@@ -1900,7 +2077,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           <div class="player-history-stat"><span>平均評点</span><strong>${averageRating}</strong></div>
         </div>
         <p class="player-history-note">${escapeHtml(s.name)} ・ ${escapeHtml(s.club)}の試合履歴。試合結果を記録した試合のみ表示します。出場時間は分数のみで表示し、ベンチ入りで出場なしは0、メンバー外は-です。</p>
-        ${fixtures.length ? `<label class="player-history-filter"><input id="player-history-include-outside-squad" type="checkbox"> ベンチ外の試合も表示する <span id="player-history-match-count">${fixtures.length}試合を表示</span></label><div class="player-history-wrap"><table class="player-history-table"><thead><tr><th>日付</th><th>大会</th><th>対戦相手</th><th>結果</th><th>スコア</th><th>ポジション</th><th>出場時間(分)</th><th>ゴール</th><th>アシスト</th><th>評点</th></tr></thead><tbody id="player-history-rows">${rows}</tbody></table></div>` : empty("試合履歴はありません", "このシーズンでスコアを記録した自チームの試合はまだありません。")}`;
+        ${fixtures.length ? `<label class="player-history-filter"><input id="player-history-include-outside-squad" type="checkbox"> ベンチ外の試合も表示する <span id="player-history-match-count">${fixtures.length}試合を表示</span></label><div class="player-history-wrap"><table class="player-history-table"><thead><tr><th>日付</th><th>大会</th><th>対戦相手</th><th>結果</th><th>スコア</th><th>ポジション</th><th>出場時間(分)</th><th>ゴール</th><th>アシスト</th><th>評点</th><th>試合詳細</th></tr></thead><tbody id="player-history-rows">${rows}</tbody></table></div>` : empty("試合履歴はありません", "このシーズンでスコアを記録した自チームの試合はまだありません。")}`;
         openModal(`${player.name} ・ 試合履歴`, content, true);
         const includeOutsideSquad = $("#player-history-include-outside-squad");
         if (includeOutsideSquad) {
@@ -2699,7 +2876,9 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             : [])
         ]
           .sort((a, b) => a.date.localeCompare(b.date) || a.round.localeCompare(b.round) || a.competitionName.localeCompare(b.competitionName));
-        const completed = fixtures.filter(fixture => fixture.homeScore !== "" && fixture.awayScore !== "" && fixture.homeScore !== undefined && fixture.awayScore !== undefined && fixture.homeScore !== null && fixture.awayScore !== null);
+        const completed = fixtures.filter(fixtureHasScore);
+        const fixturesToDisplay = hideCompletedMyTeamFixtures ? fixtures.filter(fixture => !fixtureHasScore(fixture)) : fixtures;
+        $("#hide-completed-fixtures").checked = hideCompletedMyTeamFixtures;
         const wins = completed.filter(fixture => (fixture.home.toLowerCase() === s.club.toLowerCase() ? safeNumber(fixture.homeScore) > safeNumber(fixture.awayScore) : safeNumber(fixture.awayScore) > safeNumber(fixture.homeScore))).length;
         const draws = completed.filter(fixture => safeNumber(fixture.homeScore) === safeNumber(fixture.awayScore)).length;
         const losses = completed.length - wins - draws;
@@ -2710,14 +2889,16 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         ].map(([label, value, icon, hint]) => `<article class="stat-card"><div class="stat-top">${label}<span class="stat-symbol">${icon}</span></div><div class="stat-value">${value}<span>${hint}</span></div></article>`).join("");
         ["#goal-ranking-scope", "#assist-ranking-scope", "#rating-ranking-scope", "#appearance-ranking-scope"].forEach(selector => { $(selector).textContent = myTeamScopeLabel(); });
         const roster = s.players.filter(player => player.teamId === s.ownTeamId);
-        $("#myteam-fixtures").innerHTML = fixtures.length ? fixtures.map(fixture => {
-          const hasScore = fixture.homeScore !== "" && fixture.awayScore !== "" && fixture.homeScore !== undefined && fixture.awayScore !== undefined && fixture.homeScore !== null && fixture.awayScore !== null;
+        $("#myteam-fixtures").innerHTML = fixturesToDisplay.length ? fixturesToDisplay.map(fixture => {
+          const hasScore = fixtureHasScore(fixture);
           const isHome = fixture.home.toLowerCase() === s.club.toLowerCase();
           const scoreFor = safeNumber(isHome ? fixture.homeScore : fixture.awayScore);
           const scoreAgainst = safeNumber(isHome ? fixture.awayScore : fixture.homeScore);
           const resultClass = hasScore ? scoreFor > scoreAgainst ? "win" : scoreFor < scoreAgainst ? "loss" : "draw" : "";
           return `<article class="myteam-fixture"><div><div class="myteam-fixture-meta">${escapeHtml(fixture.round)} · ${escapeHtml(formatDate(fixture.date))} · ${escapeHtml(fixture.competitionName)}</div><div class="myteam-fixture-score"><strong class="home">${escapeHtml(fixture.home)}</strong><span class="score-value ${resultClass}">${hasScore ? `${safeNumber(fixture.homeScore)} – ${safeNumber(fixture.awayScore)}` : "-"}</span><strong class="away">${escapeHtml(fixture.away)}</strong></div><div class="myteam-fixture-events">${fixtureEventSummary(fixture)}</div></div><button class="button primary small" data-edit-fixture="${escapeHtml(fixture.id)}">${hasScore ? "試合を編集" : "試合を記録"}</button></article>`;
-        }).join("") : empty("マイチームの日程がありません", "大会と自分のチームを選択し、日程を登録してください。");
+        }).join("") : fixtures.length && hideCompletedMyTeamFixtures
+          ? empty("終了した試合を非表示にしています", "チェックを外すと終了した試合も表示できます。")
+          : empty("マイチームの日程がありません", "大会と自分のチームを選択し、日程を登録してください。");
         const aggregate = new Map(roster.map(player => [player.id, { player, ratingTotal: 0, ratedMatches: 0, starterRatingTotal: 0, starterRatedMatches: 0, goals: 0, assists: 0, appearances: 0, minutes: 0 }]));
         completed.forEach(fixture => {
           (fixture.performance || []).forEach(record => {
@@ -2816,6 +2997,30 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           if (player) Object.assign(player, values);
           else s.players.push({ id: `p${Date.now()}`, ...values, teamId: s.ownTeamId || "" });
           save(); closeModal(); render(); showToast(editing ? "選手情報を更新しました。" : "選手を登録しました。");
+        });
+      }
+      function openSquadTeamForm() {
+        const s = season();
+        const nextTeamNumber = s.squadTeams.length + 1;
+        const ordinal = ({ 1: "1st", 2: "2nd", 3: "3rd" })[nextTeamNumber] || `${nextTeamNumber}th`;
+        const suggestedName = `${ordinal}チーム`;
+        openModal("チーム編成枠を追加", `<form id="squad-team-form">
+          ${formField("チーム名", "name", suggestedName, "text", "required maxlength=\"40\"")}
+          <p class="help-text">新しい序列のチーム枠を作成します。各チームに割り当てられる選手は最大11人です。</p>
+          <div class="modal-footer"><button class="button" type="button" data-cancel>キャンセル</button><button class="button primary" type="submit">チームを追加</button></div>
+        </form>`);
+        $("#squad-team-form").addEventListener("submit", event => {
+          event.preventDefault();
+          const name = String(new FormData(event.currentTarget).get("name") || "").trim();
+          if (!name) { showToast("チーム名を入力してください。"); return; }
+          if (s.squadTeams.some(squad => squad.name.toLowerCase() === name.toLowerCase())) {
+            showToast("同じ名前のチーム編成枠がすでにあります。"); return;
+          }
+          s.squadTeams.push({ id: `${s.id}-squad-${Date.now()}`, name, formation: "4-3-3", lineup: {} });
+          if (!save()) return;
+          closeModal();
+          renderPlayers();
+          showToast(`${name}を追加しました。`);
         });
       }
       function findOrCreateTeam(s, name) {
@@ -3545,6 +3750,30 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         refreshEventPlayerOptions(form, roster);
         recalculateAppearanceMinutes(form, roster);
       }
+      function openFixtureForSeason(seasonId, fixtureId) {
+        const targetSeason = state.seasons.find(item => item.id === seasonId);
+        if (!targetSeason || !fixtureEditorContext(targetSeason, fixtureId)) {
+          showToast("開く試合が見つかりません。");
+          return;
+        }
+        const previousSeasonId = state.activeSeason;
+        const previousCareerId = state.activeCareerId;
+        fixtureReturnContext = targetSeason.id !== previousSeasonId || targetSeason.careerId !== previousCareerId
+          ? { seasonId: previousSeasonId, careerId: previousCareerId, myteamCompetitionFilter }
+          : null;
+        closeModal();
+        state.activeCareerId = targetSeason.careerId;
+        state.activeSeason = targetSeason.id;
+        if (!save()) {
+          fixtureReturnContext = null;
+          state.activeCareerId = previousCareerId;
+          state.activeSeason = previousSeasonId;
+          render();
+          return;
+        }
+        render();
+        openFixtureEditor(fixtureId);
+      }
       function openFixtureEditor(fixtureId) {
         const s = season(), context = fixtureEditorContext(s, fixtureId);
         if (!context) { showToast("試合が見つかりません。"); return; }
@@ -3868,18 +4097,29 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           const ownTeamId = teamMap.get(club.toLowerCase())?.id;
           const active = competitions.find(competition => competition.teamIds.includes(ownTeamId)) || competitions[0];
           league = active.name;
+          const inheritedPlayerIds = new Map();
           const inheritedPlayers = playerListPlayers(previous)
             .filter(player => player.teamId === previous.ownTeamId || hasActiveLoan(player))
-            .map((player, index) => ({
-              ...player, id: `${id}-player-${index}`,
-              age: safeNumber(player.age) > 0 ? safeNumber(player.age) + 1 : player.age,
-              teamId: player.loan?.direction === "out"
-                ? teamMap.get(String(player.loan.toClub || "").toLowerCase())?.id || ownTeamId
-                : ownTeamId
-            }));
+            .map((player, index) => {
+              const inheritedId = `${id}-player-${index}`;
+              inheritedPlayerIds.set(player.id, inheritedId);
+              return {
+                ...player, id: inheritedId,
+                age: safeNumber(player.age) > 0 ? safeNumber(player.age) + 1 : player.age,
+                teamId: player.loan?.direction === "out"
+                  ? teamMap.get(String(player.loan.toClub || "").toLowerCase())?.id || ownTeamId
+                  : ownTeamId
+              };
+            });
+          const inheritedSquadTeams = previous.squadTeams.map(squad => ({
+            ...squad,
+            lineup: Object.fromEntries(Object.entries(squad.lineup || {})
+              .filter(([, playerId]) => inheritedPlayerIds.has(playerId))
+              .map(([position, playerId]) => [position, inheritedPlayerIds.get(playerId)]))
+          }));
           state.seasons.push({
             id, careerId: state.activeCareerId, name: String(data.get("name")).trim(), club, league,
-            ownTeamId, activeCompetitionId: active.id, players: inheritedPlayers, teams, matches: [], friendlies: [], transfers: [], competitions
+            ownTeamId, activeCompetitionId: active.id, players: inheritedPlayers, teams, squadTeams: inheritedSquadTeams, matches: [], friendlies: [], transfers: [], competitions
           });
           state.activeSeason = id;
           save(); closeModal(); render(); showToast("新しいシーズンを作成しました。");
@@ -3920,6 +4160,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           state.seasons.push({
             id: seasonId, careerId: id, name: String(data.get("seasonName")).trim(), club, league,
             ownTeamId: teamId, activeCompetitionId: competitionId, players: [],
+            squadTeams: ["1stチーム", "2ndチーム", "3rdチーム"].map((teamName, index) => ({ id: `${seasonId}-squad-${index + 1}`, name: teamName, formation: "4-3-3", lineup: {} })),
             teams: [{ id: teamId, name: club, players: [] }], matches: [], friendlies: [], transfers: [],
             competitions: [{ id: competitionId, name: league, format: "league", groupMode: "single", teamIds: [teamId], teamStats: { [teamId]: { played: 0, wins: 0, draws: 0, losses: 0, points: 0 } }, schedule: [], roundStages: {}, roundFormats: {}, tieWinners: {}, tiePenalties: {}, teamGroups: {}, bracketSetup: { teamIds: [] } }]
           });
@@ -4109,9 +4350,11 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         }
         if (target.dataset.playerTab) showPlayerDataTab(target.dataset.playerTab);
         if (target.dataset.playerHistory) openPlayerHistory(target.dataset.playerHistory);
+        if (target.dataset.openFixture) openFixtureForSeason(target.dataset.openSeason, target.dataset.openFixture);
         if (target.dataset.page) showPage(target.dataset.page);
         if (target.dataset.goto) showPage(target.dataset.goto);
         if (target.dataset.action === "add-player") openPlayerForm();
+        if (target.dataset.action === "add-squad-team") openSquadTeamForm();
         if (target.dataset.editPlayer) openPlayerForm(target.dataset.editPlayer);
         if (target.dataset.action === "add-transfer") openTransferForm();
         if (target.dataset.action === "add-friendly") openFriendlyForm();
@@ -4277,6 +4520,10 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
       };
       $("#myteam-competition-select").addEventListener("change", event => updateMyTeamCompetitionFilter(event.target.value));
       $("#ranking-competition-select").addEventListener("change", event => updateMyTeamCompetitionFilter(event.target.value));
+      $("#hide-completed-fixtures").addEventListener("change", event => {
+        hideCompletedMyTeamFixtures = event.target.checked;
+        renderMyTeam();
+      });
       $("#starter-rating-only").addEventListener("change", event => {
         starterRatingOnly = event.target.checked;
         renderMyTeam();
@@ -4293,6 +4540,53 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
       $("#team-file").addEventListener("change", event => { importCsv("teams", event.target.files[0]); event.target.value = ""; });
       $("#schedule-file").addEventListener("change", event => { importSchedule(event.target.files[0]); event.target.value = ""; });
       document.addEventListener("change", event => {
+        if (event.target.matches("[data-squad-formation]")) {
+          const s = season();
+          const squad = s.squadTeams.find(item => item.id === event.target.dataset.squadFormation);
+          const formation = event.target.value;
+          if (!squad || !formations[formation]) {
+            showToast("チームまたはフォーメーションが見つかりません。");
+            renderSquadBoard(s);
+            return;
+          }
+          const allowedPositions = new Set(formations[formation].map(([position]) => position));
+          const removedAssignments = Object.entries(squad.lineup).filter(([position, playerId]) => playerId && !allowedPositions.has(position)).length;
+          squad.lineup = Object.fromEntries(Object.entries(squad.lineup).filter(([position]) => allowedPositions.has(position)));
+          squad.formation = formation;
+          if (!save()) return;
+          renderPlayers();
+          if (removedAssignments) showToast("フォーメーションを変更しました。配置先がないポジションの選手は未配置になりました。");
+          return;
+        }
+        if (event.target.matches("[data-squad-position]")) {
+          const s = season();
+          const squad = s.squadTeams.find(item => item.id === event.target.dataset.squadTeam);
+          const position = event.target.dataset.squadPosition;
+          const candidates = playerListPlayers(s).filter(player => player.teamId === s.ownTeamId && !loanedOutNow(player));
+          const selectedPlayer = candidates.find(player => player.id === event.target.value);
+          const allowedPositions = squad && formations[squad.formation]
+            ? new Set(formations[squad.formation].map(([formationPosition]) => formationPosition))
+            : new Set();
+          if (!squad || !allowedPositions.has(position) || (event.target.value && !selectedPlayer)) {
+            showToast("選手またはチームのポジションが見つかりません。");
+            renderSquadBoard(s);
+            return;
+          }
+          if (selectedPlayer) {
+            const duplicate = Object.entries(squad.lineup).some(([assignedPosition, playerId]) =>
+              assignedPosition !== position && playerId === selectedPlayer.id
+            );
+            if (duplicate) {
+              showToast("同じチーム内で同じ選手を複数ポジションに配置できません。");
+              renderSquadBoard(s);
+              return;
+            }
+            squad.lineup[position] = selectedPlayer.id;
+          } else delete squad.lineup[position];
+          if (!save()) return;
+          renderPlayers();
+          return;
+        }
         if (event.target.id === "own-team-select") updateOwnTeam(event.target.value);
         if (event.target.id === "bracket-team-count") {
           const competition = activeCompetition();
@@ -4459,6 +4753,18 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         }
       });
       $("#modal").addEventListener("click", event => { if (event.target === $("#modal")) closeModal(); });
+      $("#modal").addEventListener("close", () => {
+        if (!fixtureReturnContext || $("#modal").open) return;
+        const returnContext = fixtureReturnContext;
+        fixtureReturnContext = null;
+        const returnSeason = state.seasons.find(item => item.id === returnContext.seasonId && item.careerId === returnContext.careerId);
+        if (!returnSeason) return;
+        state.activeCareerId = returnSeason.careerId;
+        state.activeSeason = returnSeason.id;
+        myteamCompetitionFilter = returnContext.myteamCompetitionFilter;
+        save();
+        render();
+      });
       $("#cloud-account").addEventListener("click", openCloudSettings);
       $("#cloud-account-top").addEventListener("click", openCloudSettings);
       render();
