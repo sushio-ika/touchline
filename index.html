@@ -102,6 +102,25 @@
     .league-table td:first-child { color: var(--muted); width: 30px; }
     .league-table tr.own-team td { color: #f6cf63; font-weight: 750; background: #f6cf6312; }
     .league-table tr.own-team td:nth-child(2) { color: #f6cf63; font-weight: 850; }
+    .league-rank-chart-scroll { overflow-x: auto; margin: 0 -4px; }
+    .league-rank-chart { display: block; max-width: none; }
+    .league-rank-chart text { fill: var(--muted); font: 10px sans-serif; }
+    .league-rank-chart .rank-grid { stroke: #344137; stroke-width: 1; }
+    .league-rank-chart .rank-path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .league-rank-chart .rank-point { stroke: #111813; stroke-width: 1.5; }
+    .league-rank-chart .rank-team-trace { cursor: pointer; transition: opacity .15s ease; }
+    .league-rank-chart.has-selection .rank-team-trace:not(.selected) { opacity: .16; }
+    .league-rank-chart .rank-team-trace.selected .rank-path,
+    .league-rank-chart .rank-team-trace:focus .rank-path { stroke-width: 4; }
+    .league-rank-chart .rank-team-trace:focus { outline: none; }
+    .league-rank-chart .rank-team-info rect { fill: #18231b; stroke: #516257; stroke-width: 1; }
+    .league-rank-chart .rank-team-info-name { fill: var(--text); font-size: 13px; font-weight: 750; }
+    .league-rank-chart .rank-team-info-stats { fill: #c4d0c6; font-size: 10px; }
+    .league-rank-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px 12px; margin-top: 12px; }
+    .league-rank-legend-item { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--text); font-size: 10px; }
+    .league-rank-legend-line { flex: 0 0 18px; height: 3px; border-radius: 2px; }
+    .league-rank-legend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .league-rank-legend-position { margin-left: auto; color: var(--muted); white-space: nowrap; }
     .data-table tr.own-team td { color: #f6cf63; font-weight: 750; background: #f6cf6312; }
     .data-table tr.own-team td:nth-child(2) { color: #f6cf63; font-weight: 850; }
     .table-team { display: inline-flex; align-items: center; gap: 8px; }
@@ -556,6 +575,11 @@
           <div class="page-heading"><div><p class="eyebrow">LEAGUE MANAGEMENT</p><h1>リーグ管理</h1><p class="subtitle">大会ごとに参加チームと順位表を管理。同じチームを複数大会に登録できます。</p></div><div class="toolbar"><button class="button" data-action="export-teams">↓ CSV出力</button><button class="button primary" data-action="add-team">＋ チームを追加</button></div></div>
           <div class="card" style="margin-bottom:15px"><div class="toolbar"><label for="competition-select" class="muted" style="font-size:11px">表示・登録する大会</label><select class="competition-select" id="competition-select" aria-label="大会を選択"></select><button class="button small" data-action="add-competition">＋ 大会を作成</button><button class="button danger small" data-delete-competition title="選択中の大会と日程・試合記録を削除" aria-label="選択中の大会を削除">大会を削除</button></div></div>
           <section class="card" style="margin-bottom:15px"><div class="card-heading"><div><h2>大会形式</h2><p>既存の日程・結果は保持したまま形式を切り替えられます</p></div></div><div id="competition-format-settings"></div></section>
+          <div id="league-view-tabs" class="detail-tabs" role="tablist" aria-label="リーグ管理の表示" style="display:none">
+            <button class="detail-tab active" type="button" role="tab" aria-selected="true" data-league-view="overview">順位表・大会管理</button>
+            <button class="detail-tab" type="button" role="tab" aria-selected="false" data-league-view="progression">順位変遷</button>
+          </div>
+          <div id="league-overview-panel" class="detail-tab-panel active">
           <div class="section-grid">
             <div>
               <section class="card" style="margin-bottom:15px"><div class="card-heading"><div><h2>順位表</h2><p id="league-table-subtitle"></p></div></div><div id="full-table"></div></section>
@@ -567,6 +591,11 @@
               <section class="card"><div class="import-box"><h3>大会のチームをCSVから一括登録</h3><p>上で選んだ大会にチームを登録します。CSVの列は「チーム名」のみです。すでに登録済みのチームは重複登録せず、大会への参加だけ追加します。</p><div class="import-actions"><button class="button small" data-action="team-template">CSVテンプレート</button><button class="button small" data-action="import-teams">CSVファイルを選択</button><input class="file-input" type="file" id="team-file" accept=".csv,text/csv"></div></div></section>
             </div>
           </div>
+          </div>
+          <section id="league-progression-panel" class="card detail-tab-panel" aria-label="順位変遷">
+            <div class="card-heading"><div><h2>順位変遷</h2><p id="league-progression-subtitle"></p></div></div>
+            <div id="league-progression-chart"></div>
+          </section>
         </section>
         <section class="panel" id="panel-schedule">
           <div class="page-heading"><div><p class="eyebrow">FIXTURE EDITOR</p><h1>日程管理</h1><p class="subtitle">大会を選択してCSVを取り込み。チーム名が大会の参加チームと一致する行のみ登録します。</p></div><div class="toolbar"><button class="button" data-action="export-schedule">↓ CSV出力</button><button class="button" data-action="schedule-template">CSVテンプレート</button><button class="button primary" data-action="import-schedule">CSV日程を登録</button><input class="file-input" type="file" id="schedule-file" accept=".csv,text/csv"></div></div>
@@ -823,6 +852,8 @@
         state.activeSeason = [...state.seasons].reverse().find(item => item.careerId === state.activeCareerId)?.id || state.seasons[0].id;
       }
       let currentPage = "dashboard";
+      let leagueView = "overview";
+      let selectedLeagueTeamId = "";
       let myteamCompetitionFilter = "all";
       let hideCompletedMyTeamFixtures = true;
       let fixtureReturnContext = null;
@@ -1401,11 +1432,40 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         const awayGroup = teams.find(team => team.name.toLowerCase() === String(fixture.away || "").toLowerCase());
         return competition.teamGroups?.[homeGroup?.id] || competition.teamGroups?.[awayGroup?.id] || "グループ未設定";
       }
-      function standings(s = season(), competitionOverride = null, groupName = null) {
+      function leagueRoundNames(competition) {
+        const firstDateByRound = new Map();
+        (competition?.schedule || []).forEach(fixture => {
+          const round = String(fixture.round || "").trim();
+          if (!round) return;
+          const date = String(fixture.date || "");
+          const firstDate = firstDateByRound.get(round);
+          if (firstDate === undefined || (date && date < firstDate)) firstDateByRound.set(round, date);
+        });
+        return [...firstDateByRound.keys()].sort((a, b) =>
+          String(firstDateByRound.get(a) || "").localeCompare(String(firstDateByRound.get(b) || "")) ||
+          a.localeCompare(b, "ja")
+        );
+      }
+      function standings(s = season(), competitionOverride = null, groupName = null, throughRoundIndex = null) {
         const competition = competitionOverride || activeCompetition(s);
         if (!competition) return [];
+        const roundNames = leagueRoundNames(competition);
+        const roundIndexByName = new Map(roundNames.map((round, index) => [round, index]));
+        const hasRoundLimit = Number.isInteger(throughRoundIndex);
+        const cutoffRound = hasRoundLimit ? roundNames[throughRoundIndex] : "";
+        const cutoffDate = cutoffRound
+          ? (competition.schedule.filter(fixture => fixture.round === cutoffRound)
+            .map(fixture => String(fixture.date || "")).filter(Boolean).sort().pop() || "")
+          : "";
+        const isWithinRoundLimit = match => {
+          if (!hasRoundLimit) return true;
+          const matchRoundIndex = roundIndexByName.get(String(match.round || "").trim());
+          if (matchRoundIndex !== undefined) return matchRoundIndex <= throughRoundIndex;
+          return Boolean(cutoffDate && match.date && String(match.date) <= cutoffDate);
+        };
         const groupFixtures = competition.schedule.filter(fixture =>
           roundStage(competition, fixture.round) === "group" &&
+          isWithinRoundLimit(fixture) &&
           (groupName === null || fixtureGroupName(fixture, competition) === groupName)
         );
         const assignedGroupTeams = groupName === null || competition.groupMode !== "groups"
@@ -1422,6 +1482,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           !legacyFixtureIds.has(match.id) &&
           (match.competitionId === competition.id || (!match.competitionId && match.competition === competition.name)) &&
           (competition.format === "league" || !match.round || (match.round && roundStage(competition, match.round) === "group")) &&
+          isWithinRoundLimit(match) &&
           (groupName === null || fixtureGroupName(match, competition) === groupName)
         );
         const fixtures = competition.schedule.filter(fixture =>
@@ -1429,9 +1490,10 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
           fixture.homeScore !== undefined && fixture.awayScore !== undefined &&
           fixture.homeScore !== null && fixture.awayScore !== null &&
           roundStage(competition, fixture.round) !== "knockout" &&
+          isWithinRoundLimit(fixture) &&
           (groupName === null || fixtureGroupName(fixture, competition) === groupName)
         );
-        const hasRecordedResults = results.length > 0 || fixtures.length > 0;
+        const hasRecordedResults = hasRoundLimit || results.length > 0 || fixtures.length > 0;
         const table = competitionTeams(s, competition)
           .filter(team => !groupTeamNames || groupTeamNames.has(team.name.toLowerCase()))
           .map(team => {
@@ -2098,6 +2160,105 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
       function renderFullStandings(table, ownTeamId) {
         return table.length ? `<div class="table-wrap" style="border:0"><table class="data-table"><thead><tr><th>#</th><th>チーム</th><th>試合</th><th>勝</th><th>分</th><th>敗</th><th>得点</th><th>失点</th><th>得失点差</th><th>勝点</th></tr></thead><tbody>${table.map((team, index) => `<tr class="${team.id === ownTeamId ? "own-team" : ""}"><td>${index + 1}</td><td>${escapeHtml(team.name)}</td><td>${team.played}</td><td>${team.wins}</td><td>${team.draws}</td><td>${team.losses}</td><td>${team.goalsFor}</td><td>${team.goalsAgainst}</td><td>${team.goalsFor - team.goalsAgainst > 0 ? `+${team.goalsFor - team.goalsAgainst}` : team.goalsFor - team.goalsAgainst}</td><td class="rating">${team.points}</td></tr>`).join("")}</tbody></table></div>` : empty("チームが未登録です", "このステージの日程を登録してください。");
       }
+      function showLeagueView(view) {
+        leagueView = view === "progression" ? "progression" : "overview";
+        if (activeCompetition()?.format !== "league") leagueView = "overview";
+        document.querySelectorAll("[data-league-view]").forEach(button => {
+          const active = button.dataset.leagueView === leagueView;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-selected", String(active));
+        });
+        $("#league-overview-panel").classList.toggle("active", leagueView === "overview");
+        $("#league-progression-panel").classList.toggle("active", leagueView === "progression");
+      }
+      function renderLeagueProgression(s, competition, teams) {
+        const container = $("#league-progression-chart");
+        const scheduledRounds = leagueRoundNames(competition);
+        const rounds = [];
+        for (const round of scheduledRounds) {
+          const fixtures = competition.schedule.filter(fixture => fixture.round === round);
+          if (fixtures.some(fixtureHasScore)) rounds.push({
+            name: round,
+            index: scheduledRounds.indexOf(round),
+            provisional: !fixtures.every(fixtureHasScore)
+          });
+        }
+        if (!teams.length) {
+          container.innerHTML = empty("参加チームがいません", "大会にチームを登録すると順位変遷を表示できます。");
+          return;
+        }
+        if (!rounds.length) {
+          container.innerHTML = empty("記録済みの試合がありません", "スコアを記録すると、ラウンドごとの順位変遷を表示できます。");
+          return;
+        }
+        const snapshots = rounds.map(round => standings(s, competition, null, round.index));
+        const labels = rounds.map(round => `${round.name}${round.provisional ? "（暫定）" : ""}`);
+        const rankBySnapshot = snapshots.map(table => new Map(table.map((team, index) => [team.id, index + 1])));
+        const teamCount = teams.length;
+        if (selectedLeagueTeamId && !teams.some(team => team.id === selectedLeagueTeamId)) selectedLeagueTeamId = "";
+        const left = 42, right = 18, top = selectedLeagueTeamId ? 88 : 18, bottom = 78;
+        const chartWidth = Math.max(760, left + right + (labels.length - 1) * 74);
+        const chartHeight = Math.max(320, top + bottom + Math.max(220, (teamCount - 1) * 15));
+        const plotWidth = chartWidth - left - right;
+        const plotHeight = chartHeight - top - bottom;
+        const xAt = index => left + (labels.length === 1 ? 0 : plotWidth * index / (labels.length - 1));
+        const yAt = rank => top + (teamCount <= 1 ? plotHeight / 2 : plotHeight * (rank - 1) / (teamCount - 1));
+        const colorAt = index => `hsl(${Math.round(index * 137.508 % 360)} 68% 63%)`;
+        const grid = Array.from({ length: teamCount }, (_, index) => {
+          const rank = index + 1, y = yAt(rank);
+          return `<line class="rank-grid" x1="${left}" y1="${y}" x2="${chartWidth - right}" y2="${y}"/><text x="${left - 9}" y="${y + 3}" text-anchor="end">${rank}</text>`;
+        }).join("");
+        const ticks = labels.map((label, index) => {
+          const x = xAt(index), y = chartHeight - bottom + 17;
+          return `<line class="rank-grid" x1="${x}" y1="${top}" x2="${x}" y2="${chartHeight - bottom}" opacity=".28"/><text x="${x}" y="${y}" transform="rotate(-38 ${x} ${y})" text-anchor="end">${escapeHtml(label)}</text>`;
+        }).join("");
+        const traces = teams.map((team, teamIndex) => {
+          const ranks = rankBySnapshot.map(rankByTeam => rankByTeam.get(team.id) || teamCount);
+          const points = ranks.map((rank, index) => `${xAt(index)},${yAt(rank)}`).join(" ");
+          const color = colorAt(teamIndex);
+          const title = `${team.name}: ${ranks.map(rank => `${rank}位`).join(" → ")}`;
+          const selected = team.id === selectedLeagueTeamId;
+          return `<g class="rank-team-trace${selected ? " selected" : ""}" data-rank-team="${escapeHtml(team.id)}" role="button" tabindex="0" aria-label="${escapeHtml(team.name)}の順位変遷を強調" aria-pressed="${selected}"><title>${escapeHtml(title)}</title><polyline class="rank-path" stroke="${color}" points="${points}"/>${ranks.map((rank, index) => `<circle class="rank-point" cx="${xAt(index)}" cy="${yAt(rank)}" r="3.5" fill="${color}"><title>${escapeHtml(team.name)} ・ ${escapeHtml(labels[index])} ${rank}位</title></circle>`).join("")}</g>`;
+        }).join("");
+        const currentRanks = rankBySnapshot[rankBySnapshot.length - 1];
+        const selectedTeam = teams.find(team => team.id === selectedLeagueTeamId);
+        const selectedTeamStats = snapshots[snapshots.length - 1].find(team => team.id === selectedLeagueTeamId);
+        const selectedRanks = selectedTeam
+          ? rankBySnapshot.map(rankByTeam => rankByTeam.get(selectedTeam.id) || teamCount)
+          : [];
+        const averageRank = selectedRanks.length
+          ? selectedRanks.reduce((sum, rank) => sum + rank, 0) / selectedRanks.length
+          : 0;
+        const selectedTeamIndex = selectedTeam ? teams.findIndex(team => team.id === selectedTeam.id) : -1;
+        const nameFit = selectedTeam && selectedTeam.name.length > 28
+          ? ' textLength="305" lengthAdjust="spacingAndGlyphs"'
+          : "";
+        const teamInfo = selectedTeam && selectedTeamStats
+          ? `<g class="rank-team-info"><rect x="${left}" y="8" width="330" height="70" rx="8"/><rect x="${left}" y="8" width="4" height="70" rx="2" fill="${colorAt(selectedTeamIndex)}" stroke="none" style="fill:${colorAt(selectedTeamIndex)}"/><text class="rank-team-info-name" x="${left + 14}" y="27"${nameFit}>${escapeHtml(selectedTeam.name)}</text><text class="rank-team-info-stats" x="${left + 14}" y="47">勝ち点 ${selectedTeamStats.points} ・ 平均順位 ${averageRank.toFixed(1)}位 ・ 現在 ${currentRanks.get(selectedTeam.id) || teamCount}位</text><text class="rank-team-info-stats" x="${left + 14}" y="65">試合 ${selectedTeamStats.played} ・ ${selectedTeamStats.wins}勝 ${selectedTeamStats.draws}分 ${selectedTeamStats.losses}敗 ・ 得失点 ${selectedTeamStats.goalsFor - selectedTeamStats.goalsAgainst > 0 ? "+" : ""}${selectedTeamStats.goalsFor - selectedTeamStats.goalsAgainst}</text></g>`
+          : "";
+        const legend = [...teams].sort((a, b) =>
+          (currentRanks.get(a.id) || teamCount) - (currentRanks.get(b.id) || teamCount)
+        ).map(team => {
+          const teamIndex = teams.findIndex(item => item.id === team.id);
+          return `<div class="league-rank-legend-item"><span class="league-rank-legend-line" style="background:${colorAt(teamIndex)}"></span><span class="league-rank-legend-name">${escapeHtml(team.name)}</span><span class="league-rank-legend-position">${currentRanks.get(team.id) || teamCount}位</span></div>`;
+        }).join("");
+        container.innerHTML = `<p class="help-text">各ラウンドまでにスコアが記録された試合だけを集計します。未記録試合が残るラウンドは「暫定」と表示します。線をタップ／クリックするとチームの情報を確認できます。</p><div class="league-rank-chart-scroll"><svg class="league-rank-chart${selectedLeagueTeamId ? " has-selection" : ""}" width="${chartWidth}" height="${chartHeight}" viewBox="0 0 ${chartWidth} ${chartHeight}" role="group" aria-label="全${teamCount}チームのラウンドごとの順位変遷">${teamInfo}${grid}${ticks}${traces}</svg></div><div class="league-rank-legend">${legend}</div>`;
+        const chart = container.querySelector(".league-rank-chart");
+        chart.querySelectorAll("[data-rank-team]").forEach(trace => {
+          const selectTrace = () => {
+            selectedLeagueTeamId = selectedLeagueTeamId === trace.dataset.rankTeam ? "" : trace.dataset.rankTeam;
+            const focusTeamId = trace.dataset.rankTeam;
+            renderLeagueProgression(s, competition, teams);
+            [...container.querySelectorAll("[data-rank-team]")].find(item => item.dataset.rankTeam === focusTeamId)?.focus();
+          };
+          trace.addEventListener("click", selectTrace);
+          trace.addEventListener("keydown", event => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            selectTrace();
+          });
+        });
+      }
       function knockoutRoundKey(round) {
         return String(round || "")
           .replace(/\b(?:1st|2nd|first|second)\s*(?:leg)?\b/ig, "")
@@ -2538,8 +2699,13 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
             ...Object.values(competition?.teamGroups || {}),
             ...groupFixtures.map(fixture => fixtureGroupName(fixture, competition)).filter(name => name !== "グループ未設定")
           ])].sort((a, b) => a.localeCompare(b, "ja"));
+        const hasLeagueTable = competition?.format === "league";
+        $("#league-view-tabs").style.display = hasLeagueTable ? "" : "none";
+        if (!hasLeagueTable) leagueView = "overview";
         if (competition?.format === "league") {
           $("#full-table").innerHTML = renderFullStandings(standings(s, competition), s.ownTeamId);
+          $("#league-progression-subtitle").textContent = `${competition.name} ・ ${s.name}`;
+          renderLeagueProgression(s, competition, teams);
         } else if (competition?.format === "group-knockout") {
           $("#full-table").innerHTML = groupNames.length
             ? groupNames.map(group => `<section style="margin-bottom:20px"><h3 style="margin:0 0 10px;font-size:12px">${escapeHtml(group)} 順位表</h3>${renderFullStandings(standings(s, competition, group), s.ownTeamId)}</section>`).join("")
@@ -2557,6 +2723,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         $("#team-list").innerHTML = teams.length ? `<div style="display:grid;gap:8px">${teams.map(t => `<div class="club-card" style="padding:10px 12px"><span class="team-badge">${escapeHtml(t.name.slice(0, 2).toUpperCase())}</span><div style="flex:1;min-width:0"><strong class="club-name ${t.id === s.ownTeamId ? "own-team" : ""}" style="font-size:11px">${escapeHtml(t.name)}</strong><p style="margin:4px 0 0">${s.players.filter(player => player.teamId === t.id).length} 選手</p></div>${competition?.format === "group-knockout" && competition.groupMode === "groups" ? `<label class="round-setting">グループ <select class="filter-select" data-team-group="${escapeHtml(t.id)}"><option value="">未設定</option>${groupOptions.map(group => `<option value="${escapeHtml(group)}" ${competition.teamGroups?.[t.id] === group ? "selected" : ""}>${escapeHtml(group)}</option>`).join("")}</select></label>` : ""}<button class="button small" data-edit-team="${escapeHtml(t.id)}">編集・選手</button><button class="text-button" data-remove-membership="${escapeHtml(t.id)}">大会から解除</button></div>`).join("")}</div>` : empty("参加チームが未登録です", "大会を選択してCSVまたはフォームからチームを追加してください。");
         const clubOptions = s.teams.map(team => `<option value="${escapeHtml(team.id)}" ${team.id === s.ownTeamId ? "selected" : ""}>${escapeHtml(team.name)}</option>`).join("");
         $("#career-settings").innerHTML = s.teams.length ? `<div class="field"><label for="own-team-select">自分のチーム</label><select id="own-team-select">${clubOptions}</select></div><p class="help-text">選択したチームの選手がダッシュボード・選手管理と紐づきます。</p>` : `<div class="club-card"><div class="club-crest">?</div><div><h3>チーム未登録</h3><p>まずリーグにチームを追加してください。</p></div></div>`;
+        showLeagueView(leagueView);
       }
       function changeRound(direction) {
         const competition = activeCompetition();
@@ -4363,6 +4530,7 @@ grant select, insert, update, delete on public.career_states to authenticated;`;
         if (target.dataset.playerTab) showPlayerDataTab(target.dataset.playerTab);
         if (target.dataset.playerHistory) openPlayerHistory(target.dataset.playerHistory);
         if (target.dataset.openFixture) openFixtureForSeason(target.dataset.openSeason, target.dataset.openFixture);
+        if (target.dataset.leagueView) showLeagueView(target.dataset.leagueView);
         if (target.dataset.page) showPage(target.dataset.page);
         if (target.dataset.goto) showPage(target.dataset.goto);
         if (target.dataset.action === "add-player") openPlayerForm();
